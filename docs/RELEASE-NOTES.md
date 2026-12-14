@@ -1,3 +1,26 @@
+# SOCCERWEB 3.2.0 — Take Control
+
+**Assisted handling** is now the default in Quick Match, local two-player matches, Cup, Challenge and Practice. The player taking kickoff starts with the ball. Turn more tightly, release movement to brake, or hold **Left Shift** (Player 2 **/**, standard controller **LT**) for finer control.
+
+## On the pitch
+
+- **Defending.** Hold the assist button without steering to chase a loose ball or the opponent in possession. Steer to take over and choose when to tackle.
+- **Dribbling.** Hold assist while steering for half-speed turns. On a controller, tilt the stick partway to slow down. In a dry-pitch test, stopping distance after releasing movement fell from 6.26 to 1.21 pitch pixels.
+- **Passing.** Point towards a teammate or let the game suggest an outlet based on space and pressure. The dashed line shows the intended receiver.
+- **Shooting.** Hold **Space** to charge. Hold **Left Shift** as you release **Space** to aim at goal. Add **A** or **D** to pick a corner. The solid arrow shows the initial direction before curl.
+- **Switching.** Automatic selection gives receivers time to meet passes. A manual selection holds for one second of live play unless you switch again or play restarts.
+
+## Settings and compatibility
+
+- Choose **Relaxed (80%)** or **Learning (65%)** for more reaction time. Movement, the clock and shot charging slow together. You can hide the guides independently or choose **Classic** for the original handling.
+- Keyboard hints follow your bindings. Existing controller assignments are preserved. The USB SNES preset leaves assist unassigned so you can map a spare button.
+- Assisted matches record **v6** replays. Classic and GOALPOSTS retain **v5** support. Replays run at normal speed, and GOALPOSTS always uses Classic at normal speed.
+- The offline cache is now `soccerweb-v3.2.0`. After the updated game loads online, close all SOCCERWEB tabs and reopen the game to activate the new worker.
+
+See the [controls](CONTROLS.md), [controller setup](CONTROLLERS.md) and [gameplay changes in PR #12](https://github.com/QSOLKCB/Soccerweb/pull/12).
+
+---
+
 # SOCCERWEB 3.1.1 — The Standards Have Changed
 
 - GOALPOSTS gains original committee notices, numbered standards/revisions, approval stamps, factual rule reminders and a final stage ledger. Valid goals remain recorded.
