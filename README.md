@@ -35,9 +35,14 @@ Select your club, choose a ground and press **LET’S PLAY**, or open **Practice
 
 ## Controls
 
+**Start with Assisted handling.** Hold **Left Shift** (P2 **/**, standard pad **LT**) with no direction to chase the ball. Steer to take over. Once you have it, hold the same button for small, precise touches. Hold **Space** to charge, then release Space while holding Shift to aim at goal. Add **A** or **D** for a corner.
+
+The dashed line marks a pass option. The solid arrow shows your shot direction before curl. In **Settings**, turn off guides, try **Relaxed (80%)** or **Learning (65%)** for more reaction time, or select **Classic** for the original handling. GOALPOSTS keeps Classic at normal speed.
+
 | Action | Player 1 | Player 2 | Gamepad |
 | --- | --- | --- | --- |
 | Move / aim | WASD | Arrow keys | Left stick / D-pad |
+| Hold to chase / close control / aim at goal (Assisted) | Left Shift | / | LT |
 | Tap pass / hold then release shot / tackle without ball | Space | Enter | A |
 | Dedicated pass / first-time pass | F | Right Shift | X |
 | Chip | R | Right Ctrl | B |
@@ -45,7 +50,7 @@ Select your club, choose a ground and press **LET’S PLAY**, or open **Practice
 | Bend left / right | Q / E | [ / ] | Shoulder buttons |
 | Pause / resume | Escape or P | Escape or P | Start |
 
-The controls can be remapped independently in **Settings**. Turn before releasing a shot to aim. During flight, use left/right or curve buttons for aftertouch. To play a long lofted pass, charge the kick button and press the dedicated pass button before releasing. Meet an aerial ball for a volley; kick while moving away from the opposition goal for an overhead attempt. See [the control guide](docs/CONTROLS.md).
+The controls can be remapped independently in **Settings**. Turn before releasing a shot to aim. Use the curve buttons for aftertouch. Left/right also bends free shots. To play a long lofted pass, charge the kick button and press the dedicated pass button before releasing. Meet an aerial ball for a volley; kick while moving away from the opposition goal for an overhead attempt. See [the control guide](docs/CONTROLS.md).
 
 ## Inside the clubhouse
 

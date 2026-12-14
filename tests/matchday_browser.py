@@ -82,6 +82,12 @@ try:
           page.keyboard.down('w');page.keyboard.down('d');page.wait_for_timeout(900);page.keyboard.up('w');page.keyboard.up('d')
         elif index==1:
           for _ in range(3):page.keyboard.press('f');page.wait_for_timeout(1300)
+        elif index==2:
+          # Release the kick and both aim keys in quick succession.
+          page.keyboard.down('ShiftLeft');page.keyboard.down('d');page.keyboard.down('Space')
+          page.wait_for_function("document.querySelector('#charge-hint').textContent.includes('AIM RIGHT')")
+          page.screenshot(path=str(OUT/'assisted-aim.png'),full_page=True)
+          page.keyboard.up('Space');page.keyboard.up('d');page.keyboard.up('ShiftLeft')
         elif index==4:page.keyboard.press('Space')
         else:
           page.keyboard.down('Space');page.wait_for_timeout(500)

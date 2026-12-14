@@ -60,7 +60,10 @@ try:
         page.click('#kickoff')
         page.wait_for_function("() => window.soccerDiagnostics()?.state.phase === 'play'")
         before = snapshot(page)
+        assert before['state']['config']['assisted'] and before['state']['version'] == 6
         selected = before['state']['selected'][0]
+        assert before['state']['ball']['owner'] == selected
+        assert page.locator('.match-readout').evaluate("e => e.getBoundingClientRect().bottom <= innerHeight")
         page.bring_to_front()
         page.locator('#game').focus()
         page.keyboard.down('w')
@@ -149,6 +152,9 @@ try:
         page.click('#pause-quit')
         page.click('#options-button')
         page.select_option('#aftertouch', '3')
+        page.select_option('#handling', 'classic')
+        page.select_option('#guides', 'off')
+        page.select_option('#pace', '0.8')
         page.click('#options-dialog .close')
         # Wait for the actual worker, then reload without network at a Pages-style subpath.
         page.evaluate('() => navigator.serviceWorker.ready')
@@ -159,10 +165,13 @@ try:
         page.wait_for_function("document.querySelector('#home-team').options.length === 8")
         page.click('#options-button')
         assert page.locator('#aftertouch').input_value() == '3'
+        assert page.locator('#handling').input_value() == 'classic'
+        assert page.locator('#guides').input_value() == 'off'
+        assert page.locator('#pace').input_value() == '0.8'
         page.click('#options-dialog .close')
         page.click('#kickoff')
         page.wait_for_function("() => window.soccerDiagnostics()?.state.tick > 10")
-        assert snapshot(page)['playing']
+        assert snapshot(page)['playing'] and snapshot(page)['state']['version'] == 5
         assert not errors, errors
         # A fresh context exercises real high-DPI backing size, reduced motion and settings.
         dpi = browser.new_context(viewport={'width': 900, 'height': 900}, device_scale_factor=2, reduced_motion='reduce')

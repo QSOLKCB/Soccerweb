@@ -45,5 +45,10 @@ export function practiceCopy(practice,map){
  curve:`Aim up from this wide position. Hold ${key('fire')} for half a second, then hold ${key('curveRight')} as you release. Bend inside the near post.`,
  tackle:`Approach the opponent. Press ${key('fire')} within tackling range. A tackle consumes this press; release before kicking again.`,
  keeper:`The keeper guards the centre. Aim diagonally or bend with ${key('curveLeft')}/${key('curveRight')}. Take a shot and read the save or goal.`};
+ if(practice.state.config.assisted){
+  copy.move+=` Hold ${key('assist')} to slow down for tight turns.`;
+  copy.shot+=` Hold ${key('assist')} as you release to aim at goal. Left or right picks a corner.`;
+  copy.tackle+=` Hold ${key('assist')} without steering to chase.`;
+ }
  return practice.message||copy[practice.state.training.drill];
 }

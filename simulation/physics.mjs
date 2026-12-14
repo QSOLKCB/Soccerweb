@@ -121,9 +121,17 @@ export function ballPhysics(s) {
   // A dribble is a spring impulse toward the runner's leading foot. The ball remains free.
   if (b.owner >= 0) {
     const p = s.players[b.owner];
-    const dx = p.x + mul(p.fx, (b.kind==='caught'?3:15) * Q) - b.x, dy = p.y + mul(p.fy, (b.kind==='caught'?3:15) * Q) - b.y;
-    b.vx = mul(b.vx, 160) + Math.trunc(dx / 5) + Math.trunc(p.vx / 3);
-    b.vy = mul(b.vy, 160) + Math.trunc(dy / 5) + Math.trunc(p.vy / 3);
+    const human = s.config.assisted && s.config.humans[p.team] && s.selected[p.team] === p.id;
+    const reach = (b.kind === 'caught' ? 3 : human ? 11 : 15) * Q;
+    const dx = p.x + mul(p.fx, reach) - b.x, dy = p.y + mul(p.fy, reach) - b.y;
+    // Dampen the old impulse after sharp turns without snapping the ball to the foot.
+    if (human) {
+      b.vx = Math.trunc(b.vx / 3) + Math.trunc(dx / 3) + Math.trunc(p.vx * 2 / 3);
+      b.vy = Math.trunc(b.vy / 3) + Math.trunc(dy / 3) + Math.trunc(p.vy * 2 / 3);
+    } else {
+      b.vx = mul(b.vx, 160) + Math.trunc(dx / 5) + Math.trunc(p.vx / 3);
+      b.vy = mul(b.vy, 160) + Math.trunc(dy / 5) + Math.trunc(p.vy / 3);
+    }
     b.spin = 0; b.flight = 0; s.stats.possession[p.team]++;
   }
 }
