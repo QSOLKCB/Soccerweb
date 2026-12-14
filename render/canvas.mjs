@@ -1,14 +1,46 @@
+import { passReceiver, shotAim } from '../game/assisted.mjs';
 import { Q } from '../simulation/math.mjs';
 import { TEAMS } from '../game/teams.mjs';
 import { attack } from '../game/state.mjs';
 import { cameraFrame } from './camera.mjs';
 import { drawPlayer } from './players.mjs';
 import { drawStadium, drawStadiumMotion, drawGoalposts } from './stadium.mjs';
+// Cosmetic only. Preview the receiving player, or the initial bearing of
+// a charged shot. Deflections, curl and keeper movement still matter.
+function drawGuide(c,s) {
+  const b=s.ball, p=s.players[b.owner];
+  if (!p || !s.config.humans[p.team] || s.selected[p.team]!==p.id) return;
+  const input=s.previous[p.team], shot=p.charge>=12;
+  const target=shot ? shotAim(s,p,input) : passReceiver(s,p,input.x,input.y);
+  if (!shot && !target) return;
+  const dx=target?target.x-b.x:p.fx, dy=target?target.y-b.y:p.fy;
+  const angle=Math.atan2(dy,dx);
+  const range=target?Math.hypot(dx,dy)/Q:Infinity;
+  const end=shot?Math.min(96,range):range-18;
+  if(end<12)return;
+  c.save();
+  c.translate(b.x/Q,b.y/Q);c.rotate(angle);
+  const color=shot?'#fff6ca':p.team===0?'#ffdd73':'#99ecff';
+  c.lineCap='round';
+  if(!shot)c.setLineDash([3,7]);
+  c.beginPath();c.moveTo(10,0);c.lineTo(end,0);
+  c.strokeStyle='#0e293684';c.lineWidth=4;c.stroke();
+  c.strokeStyle=color;c.lineWidth=1.8;c.stroke();
+  if(shot){
+    c.fillStyle=color;c.beginPath();c.moveTo(end+4,0);c.lineTo(end-6,-5);c.lineTo(end-6,5);c.fill();
+  }else{
+    c.translate(range,0);c.rotate(-angle);c.setLineDash([]);
+    c.beginPath();c.ellipse(0,2,16,8,0,0,Math.PI*2);
+    c.strokeStyle='#0e29369c';c.lineWidth=4;c.stroke();
+    c.strokeStyle=color;c.lineWidth=2;c.stroke();
+  }
+  c.restore();
+}
 const lerp=(a,b,t)=>a+(b-a)*t;
 export class Renderer {
   constructor(canvas) {
     this.canvas=canvas;this.ctx=canvas.getContext('2d',{alpha:false});
-    this.retro=false;this.palette='classic';this.zoom='follow';this.effects='balanced';this.pixelated=false;
+    this.guides=true;this.retro=false;this.palette='classic';this.zoom='follow';this.effects='balanced';this.pixelated=false;
     this.motionQuery=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
     this.layer=null;this.layerKey='';this.order=[];this.trail=Array.from({length:8},()=>({x:0,y:0,z:0}));this.reset();
   }
@@ -37,6 +69,7 @@ export class Renderer {
       const interpolateGoal=previous.goalposts?.stage===s.goalposts.stage&&s.phase==='play'&&previous.goalposts.clock===s.goalposts.previousClock&&s.goalposts.clock>previous.goalposts.clock;
       drawGoalposts(c,s,{scale:view.scale,numerator:interpolateGoal?Math.round(Math.max(0,Math.min(1,alpha))*65536):1,denominator:interpolateGoal?65536:1});
     }
+    if(this.guides&&!demo&&s.config.assisted&&s.phase==='play')drawGuide(c,s);
     if(this.order.length!==s.players.length)this.order=s.players.map(p=>p.id);
     this.order.sort((a,b)=>s.players[a].y-s.players[b].y||a-b);
     for(const id of this.order){

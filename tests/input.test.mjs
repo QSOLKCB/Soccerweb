@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Controls } from '../input/controls.mjs';
+import { Controls,readMaps,DEFAULT_MAPS } from '../input/controls.mjs';
 function setup(){
   const window=new EventTarget(),document=new EventTarget();let pads=[],pauses=[];
   globalThis.window=window;globalThis.document=document;Object.defineProperty(globalThis,'navigator',{value:{getGamepads:()=>pads},configurable:true});
@@ -75,4 +75,43 @@ test('controller menu input is edge-triggered and held confirm cannot spill into
  const {controls,pads}=setup();controls.padProfiles[0]=padPreset('snes');const p={axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))};pads([p]);controls.menuAction(true);
  p.axes[1]=1;assert.equal(controls.menuAction(true),'down');assert.equal(controls.menuAction(true),null);p.axes[1]=0;controls.menuAction(true);
  p.buttons[1].pressed=true;assert.equal(controls.menuAction(true),'confirm');assert.equal(controls.sample()[0].fire,false);p.buttons[1].pressed=false;controls.sample();p.buttons[1].pressed=true;assert.equal(controls.sample()[0].fire,true);
+});
+
+test('legacy mappings keep both players’ bindings even if assist defaults are taken',()=>{
+ const old=structuredClone(DEFAULT_MAPS);
+ for(const m of old)delete m.assist;
+ old[0].pass='ShiftLeft';old[1].chip='Slash';
+ const maps=readMaps(old);
+ assert.equal(maps[0].pass,'ShiftLeft');assert.equal(maps[1].chip,'Slash');
+ assert.equal(new Set(maps.flatMap(Object.values)).size,22);
+ assert.deepEqual(readMaps(maps),maps);
+ const profile=padPreset();delete profile.buttons.assist;profile.buttons.chip=6;
+ const restored=readPadProfiles({version:1,profiles:[profile,padPreset('snes')]});
+ assert.equal(restored[0].buttons.chip,6);assert.equal(restored[0].buttons.assist,-1);
+ assert.equal(restored[1].buttons.assist,-1);
+});
+
+test('release samples the held aim even if all keys come up together, pause clears it',()=>{
+ const {controls,key}=setup();controls.assisted=true;
+ const keys=['Space','KeyD','ShiftLeft','KeyQ'];
+ for(const code of keys)key('keydown',code);
+ controls.sample();
+ for(const code of keys)key('keyup',code);
+ const release=controls.sample()[0];
+ assert.deepEqual([release.fire,release.x,release.assist,release.curve],[false,1,true,-1]);
+ assert.equal(controls.sample()[0].x,0);
+ for(const code of keys)key('keydown',code);
+ controls.sample();key('keyup','Space');
+ controls.setGameplayEnabled(false);controls.setGameplayEnabled(true);
+ assert.equal(controls.sample()[0].assist,false);
+});
+
+test('analogue axes preserve shallow angles, with digital controls taking priority',()=>{
+ const {controls,pads,key}=setup();controls.assisted=true;
+ const pad={axes:[.2,.1],buttons:Array.from({length:16},(_,i)=>({pressed:i===6}))};
+ pads([pad]);assert.equal(controls.sample()[0].x,0);
+ pad.axes=[.64,.15];const i=controls.sample()[0];assert.ok(i.x>.4&&i.x<.6&&i.y>0&&i.y<i.x&&i.assist);
+ pad.buttons[12].pressed=true;const d=controls.sample()[0];assert.deepEqual([d.x,d.y],[0,-1]);
+ key('keydown','KeyA');key('keydown','Slash');const [a,b]=controls.sample();
+ assert.deepEqual([a.x,a.y,b.assist],[-1,0,true]);
 });

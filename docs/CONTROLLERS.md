@@ -13,6 +13,10 @@ Plug the controller in, open the game and press a button so Chrome exposes it. O
 | Start | Pause / resume; advance a cleared GOALPOSTS stage | 9 |
 | D-pad | Move; up/down menu focus, left/right option adjustment | Axes 0/1, or buttons 12–15 |
 
+In Assisted matches, **LT** (standard button 6) chases the ball when you let go of the stick. Hold it in possession to slow down and aim a charged shot at goal. Partial stick tilt changes speed, with a radial dead zone. D-pad buttons override the stick. Classic and menu navigation use digital directions.
+
+The SNES preset leaves this extra action unassigned. You can give it an unused button in calibration or use the keyboard alongside the pad. Existing custom profiles keep their assignments if button 6 is taken.
+
 The standard Gamepad API layout remains the default. Controllers Chrome maps to `standard` may work best with that layout even if the shell looks like a SNES pad.
 
 The test screen shows the connected device name, live raw button numbers, all axes, logical D-pad direction and mapped actions. Select an action row, release all buttons, then press the physical button to assign. A conflicting assignment swaps with the old button, keeping essential actions reachable. Cancel is available. Test-screen input cannot accidentally activate menus or start a match; use mouse or keyboard to assign/close it.

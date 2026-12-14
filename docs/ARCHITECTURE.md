@@ -13,6 +13,7 @@
 | Module | Responsibility |
 | --- | --- |
 | `game/state.mjs`, `game/match.mjs` | Seeded match state, formations, player movement, clocks, phases, selection and rules |
+| `game/assisted.mjs` | Assisted selection, pursuit, directional passing and goal aim shared with presentation |
 | `simulation/math.mjs`, `simulation/physics.mjs` | Integer arithmetic, PRNG, free-ball impulses/collisions, kicks, goals and restarts |
 | `ai/team.mjs` | Positional shape, nearest chaser, support runs, pass utility, shooting, tackling and keeper decisions |
 | `input/controls.mjs` | Independent keyboard maps and Gamepad API input; focus/disconnect handling |
@@ -37,6 +38,12 @@ The simulation imports no DOM, browser clock, rendering or audio code. `step(sta
 - Pause and cinematic replay are host states: they do not call `step` or append replay inputs. No elapsed simulation time is silently consumed. The player may resume after a focus-loss pause. Overlay screens release gameplay key interception and clear held inputs; paused matches retain Escape/P and gamepad Start shortcuts. Results focus an enabled action so Tab/Enter/Space work without a mouse. Controller disconnection clears keyboard state and requests pause; the currently connected pads are reassigned by enumerated slot.
 
 The reproducibility promise is **same release/version + normalized config/seed + the same tick-indexed input = the same final authoritative state**. Regression tests and browser re-import test this promise. Cross-browser CPU/audio bit identity is not claimed without cross-browser evidence. Changing numerical rules requires a replay format/version migration or explicit incompatibility; preserve fixtures before doing so.
+
+## Assisted input and replay format v6
+
+The browser defaults to Assisted for human matches and practice. `config.assisted === true` opts a human fixture into v6. Omitted flags, Classic, AI-only fixtures and GOALPOSTS retain v5 state shape and rules. Validation checks that the version matches the canonical configuration.
+
+The v6 frame uses the v5 layout below with an additional button bit (32) for assist. Each axis is a multiple of 1/64 in the closed interval from −1 to 1, exactly representable as a binary fraction. Movement scales it to Q8. Curve remains an integer. The gamepad dead zone, keyboard release sampling and remaps precede recording. The manual switching deadline for each team is part of the hashed state. Match pace only scales the live host accumulator. Neither pace nor drawing the guides affects verification.
 
 ## Input and replay format v5
 

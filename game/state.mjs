@@ -3,6 +3,7 @@ import { Q, clamp, distance } from '../simulation/math.mjs';
 export const EMPTY = Object.freeze({ x: 0, y: 0, fire: false, pass: false, chip: false, switch: false, curve: 0, cancel: false });
 // v5 adds isolated GOALPOSTS configuration/state; ordinary football rules are unchanged.
 export const VERSION = 5;
+export const ASSISTED_VERSION = 6;
 export function config(options = {}) {
   const c = { seed: (Number(options.seed) >>> 0) || 1988, indoor: !!options.indoor,
     weather: options.weather === 'rain' ? 'rain' : 'clear', seconds: clamp(Math.trunc(Number(options.seconds) || 120), 20, 720),
@@ -11,13 +12,15 @@ export function config(options = {}) {
     humans: [options.humans?.[0] !== false, !!options.humans?.[1]], auto: options.auto !== false,
     aftertouch: clamp(Math.trunc(Number(options.aftertouch) || 0), 0, 3), knockout: !!options.knockout };
   if(options.mode==='goalposts')Object.assign(c,{mode:'goalposts',indoor:false,humans:[true,false],knockout:false,seconds:720});
+  // Keep the original v5 shape for old recordings, CPU fixtures and GOALPOSTS.
+  if (options.assisted === true && !c.mode && c.humans.some(Boolean)) c.assisted = true;
   return c;
 }
 export const attack = (s, team) => (team === 0 ? -1 : 1) * (s.half === 1 ? 1 : -1);
 export const goalY = (s, team) => attack(s, team) < 0 ? 0 : s.h;
 export function createState(options = {}) {
   const c = config(options), w = (c.indoor ? 540 : 720) * Q, h = (c.indoor ? 800 : 1120) * Q;
-  const s = { version: VERSION, config: c, rng: c.seed, tick: 0, elapsed: 0, half: 1, w, h, goal: 150 * Q,
+  const s = { version: c.assisted ? ASSISTED_VERSION : VERSION, config: c, rng: c.seed, tick: 0, elapsed: 0, half: 1, w, h, goal: 150 * Q,
     phase: 'kickoff', timer: 90, restartTeam: 0, restartType: 'KICK OFF', score: [0, 0],
     players: [], selected: [1, 1], previous: [{...EMPTY}, {...EMPTY}], ball: {}, events: [],
     stats: { shots: [0, 0], saves: [0, 0], passes: [0, 0], tackles: [0, 0], completedPasses: [0, 0], possession: [0, 0] }, sudden: false };
@@ -44,6 +47,19 @@ export function resetPositions(s, team) {
     kicker: -1, immunity: 0, flight: 0, kind: 'loose', receiver: -1 };
   const p = s.players.find(p => p.team === team && p.number === (s.config.indoor ? 6 : 10));
   p.x = s.w / 2; p.y = s.h / 2 - attack(s, team) * 15 * Q; s.selected[team] = p.id;
+  if (s.config.assisted) {
+    s.manualUntil = [0, 0];
+    s.ball.owner = p.id;
+    s.ball.kind = 'held';
+    // The central indoor defender used to start inside the centre circle,
+    // reaching an advancing kicker in only ten ticks.
+    if (s.config.indoor) {
+      for (const opponent of s.players) if (opponent.team !== team && distance(opponent, s.ball) < 120 * Q) {
+        opponent.y = opponent.ty = s.h / 2 + attack(s, team) * 135 * Q;
+      }
+    }
+    if (s.config.auto) s.selected[1 - team] = nearest(s, 1 - team);
+  }
   s.restartTeam = team;
 }
 export function nearest(s, team, exclude = -1) {
